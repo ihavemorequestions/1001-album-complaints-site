@@ -1,0 +1,10 @@
+Longer write-ups for your popular albums go in this folder.
+
+Make a plain text file named after the episode number, ending in .md, such as 290.md
+It appears on that episode's page, right under your description. A blank line starts
+a new paragraph.
+
+## A line starting with two # signs is a heading
+
+Use *single stars* for italics (album titles), **double stars** for bold, and
+[words to click](https://example.com) for a link.
