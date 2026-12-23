@@ -40,5 +40,14 @@ export default {
       [/\bKriskow\b|\bChris Gow\b/g, 'Christgau'],
       [/\bYola T[ea]ngo\b/g, 'Yo La Tengo'],
     ],
+    // Promos to leave out: everything from the first phrase through the second.
+    // If the second phrase isn't found nearby, nothing is removed.
+    skip: [
+      { from: /Wondering how we,? complainers,? are feeling about modern music/i, to: /love listening to them as well[.!]?/i },
+    ],
+    // Also leave out any passage of 60+ words repeated nearly word for word in 5+
+    // episodes. The first 1,000 and last 300 words of each episode (your intro and
+    // sign-off) are never touched. Set to false to turn this off.
+    skipRepeats: { episodes: 5, shortest: 60, keepOpening: 1000, keepEnding: 300 },
   },
 };

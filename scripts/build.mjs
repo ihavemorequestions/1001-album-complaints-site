@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import config from '../config.mjs';
 import { ROOT, EPISODES, COVERS, readJson, transcriptFile, writeUpFile } from './lib.mjs';
+import { skipNamed, skipRepeated } from './skip.mjs';
 
 const { show, episodes } = readJson(EPISODES, { show: {}, episodes: [] });
 if (!episodes.length) throw new Error('No episodes yet. Run "npm run sync" first.');
@@ -106,14 +107,28 @@ const captionText = (src) => src.replace(/^\uFEFF/, '').replace(/\r/g, '').split
   const at = rows.findIndex((r) => r.includes('-->'));
   return at < 0 ? '' : plain(rows.slice(at + 1).join(' '));
 }).filter(Boolean).join(' ');
-function transcriptHtml(ep) {
-  const file = transcriptFile(ep);
-  if (!file) return '';
-  const src = fs.readFileSync(file, 'utf8');
+const withText = episodes.filter(transcriptFile);
+const T = config.transcripts;
+let texts = withText.map((ep) => {
+  const file = transcriptFile(ep), src = fs.readFileSync(file, 'utf8');
   let text = file.endsWith('.json') ? JSON.parse(src).text : captionText(src);
-  for (const [wrong, right] of config.transcripts.corrections) text = text.replace(wrong, right);
+  for (const [wrong, right] of T.corrections) text = text.replace(wrong, right);
+  text = text.replace(/\s+/g, ' ').trim();
+  const kept = skipNamed(text, T.skip, (start) => console.log(`Episode ${ep.number || ep.slug}: found "${start}..." but not its ending, so it was left in`));
+  if (kept !== text) ep.promo = true;
+  return kept;
+});
+console.log(`Named promos left out of ${withText.filter((e) => e.promo).length} transcripts`);
+if (T.skipRepeats) {
+  const result = skipRepeated(texts, T.skipRepeats);
+  texts = result.texts;
+  for (const f of result.found) console.log(`Repeated passage left out of ${f.count} transcripts: "${f.sample}..."`);
+}
+withText.forEach((ep, i) => { ep.transcript = texts[i]; });
+function transcriptHtml(ep) {
+  if (!ep.transcript) return '';
   const out = [''];
-  for (const s of text.replace(/\s+/g, ' ').match(/.+?[.!?]+["”’)]*(?=\s|$)|.+$/g) || []) {
+  for (const s of ep.transcript.match(/.+?[.!?]+["”’)]*(?=\s|$)|.+$/g) || []) {
     if (out.at(-1).length > 550) out.push('');
     out[out.length - 1] += s;
   }

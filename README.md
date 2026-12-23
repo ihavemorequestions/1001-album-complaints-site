@@ -54,6 +54,7 @@ robot saves changes too. After an edit: write a short summary, "Commit to main",
 
 - Podcast app buttons, links, site address: config.mjs
 - Names the transcripts keep getting wrong: "corrections" in config.mjs
+- Promos to leave out of transcripts: "skip" and "skipRepeats" in config.mjs
 - Colors and layout: static/style.css
 - Show notes: edit the episode in ART19. The site picks it up the next day.
 - Longer write-ups for popular albums: see content/HOW-TO.txt
